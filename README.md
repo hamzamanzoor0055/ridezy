@@ -29,3 +29,9 @@ Ridezy is a full-stack, real-time university carpooling web application designed
    ```bash
    git clone [https://github.com/hamzamanzoor0055/ridezy.git](https://github.com/hamzamanzoor0055/ridezy.git)
    cd ridezy
+
+## Technology Stack
+- **Frontend:** React 19, Vite, Tailwind CSS 4, React Router 7, Lucide icons
+- **Maps:** Leaflet and react-leaflet with OpenStreetMap tiles
+- **Backend:** Supabase (PostgreSQL, Auth with email and Google, Row Level Security, Realtime)
+- **Contact:** WhatsApp deep links, unlocked only after a booking is accepted
