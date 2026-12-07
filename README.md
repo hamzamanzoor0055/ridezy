@@ -29,3 +29,23 @@ Ridezy is a full-stack, real-time university carpooling web application designed
    ```bash
    git clone [https://github.com/hamzamanzoor0055/ridezy.git](https://github.com/hamzamanzoor0055/ridezy.git)
    cd ridezy
+
+## Technology Stack
+- **Frontend:** React 19, Vite, Tailwind CSS 4, React Router 7, Lucide icons
+- **Maps:** Leaflet and react-leaflet with OpenStreetMap tiles
+- **Backend:** Supabase (PostgreSQL, Auth with email and Google, Row Level Security, Realtime)
+- **Contact:** WhatsApp deep links, unlocked only after a booking is accepted
+
+## Team Members
+| Name | GitHub | Role |
+|------|--------|------|
+| Hamza Manzoor | [@hamzamanzoor0055](https://github.com/hamzamanzoor0055) | Application development, database design |
+| Abdul Momin | [@victor6273737](https://github.com/victor6273737) | Documentation, testing, code review |
+
+## Project Structure
+- `src/pages` - route-level screens (feed, post ride, ride details, my rides, profile, auth)
+- `src/components` - reusable UI, map, ride and layout components
+- `src/context` - auth, theme and toast providers
+- `src/lib` and `src/utils` - formatting, WhatsApp, geocoding, routing and stats helpers
+- `supabase` - SQL schema, RLS policies and migrations
+- `tests` - unit tests for the helper libraries
