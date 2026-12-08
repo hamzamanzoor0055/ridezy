@@ -58,3 +58,12 @@ Ridezy is a full-stack, real-time university carpooling web application designed
 | `VITE_REQUIRE_UNI_EMAIL` | Optional. `true` requires a .edu / .edu.pk email at registration |
 
 Never commit the real `.env` file. It is listed in `.gitignore`.
+
+## Database Setup
+1. Create a project in the Supabase dashboard.
+2. In **SQL Editor**, run `supabase/schema.sql`.
+3. Run `supabase/rls_policies.sql`.
+4. For an existing database, run the numbered scripts in `supabase/migrations/` in order.
+5. Copy the Project URL and anon key from **Project Settings -> API** into `.env`.
+
+Full details: [supabase/README.md](supabase/README.md).
