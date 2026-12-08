@@ -49,3 +49,12 @@ Ridezy is a full-stack, real-time university carpooling web application designed
 - `src/lib` and `src/utils` - formatting, WhatsApp, geocoding, routing and stats helpers
 - `supabase` - SQL schema, RLS policies and migrations
 - `tests` - unit tests for the helper libraries
+
+## Environment Variables
+| Variable | Purpose |
+|----------|---------|
+| `VITE_SUPABASE_URL` | Your Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | Your Supabase anon public key |
+| `VITE_REQUIRE_UNI_EMAIL` | Optional. `true` requires a .edu / .edu.pk email at registration |
+
+Never commit the real `.env` file. It is listed in `.gitignore`.
