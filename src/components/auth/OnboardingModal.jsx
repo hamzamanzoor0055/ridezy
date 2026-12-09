@@ -129,7 +129,7 @@ export default function OnboardingModal() {
         <TextField
           label="Full name"
           required
-          placeholder="e.g. Ayesha Khan"
+          placeholder="e.g. Muhammad Ahmed"
           autoComplete="name"
           value={values.full_name}
           onChange={(event) => update({ full_name: event.target.value })}

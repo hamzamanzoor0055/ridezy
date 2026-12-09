@@ -137,7 +137,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface/85 backdrop-blur-xl dark:border-white/[0.08] dark:bg-zinc-950/80">
       <nav className="mx-auto flex h-16 max-w-[96rem] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8" aria-label="Main">
-        <Logo />
+        <Logo to={user ? '/rides' : '/'} />
 
         {user ? (
           <>

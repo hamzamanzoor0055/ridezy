@@ -24,13 +24,14 @@ import { useAuth } from '@/context/AuthContext'
 import { useToast } from '@/context/ToastContext'
 import { cancelRideRequest, fetchDriverRatings, fetchRideFeed, fetchRideRequests } from '@/lib/rides'
 import { describeError } from '@/lib/errors'
-import { cx, DIRECTION_LABELS, formatTime, relativeDay, seatsLabel, toDateInputValue } from '@/lib/format'
+import { cx, dayRange, DIRECTION_LABELS, formatTime, relativeDay, seatsLabel, toDateInputValue } from '@/lib/format'
 import { haversineKm } from '@/utils/routing'
 import { useDebouncedValue, useLoad, usePageTitle } from '@/hooks'
 import { DEFAULT_CITY, CITY_NAMES, getCity, getUniversities } from '@/data/locations'
 import RideMap, { getUserLocation } from '@/components/map/Map'
 import RideCard from '@/components/rides/RideCard'
 import RequestRideModal from '@/components/rides/RequestRideModal'
+import NextUpBanner from '@/components/rides/NextUpBanner'
 import Avatar from '@/components/ui/Avatar'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import UniversitySelect from '@/components/ui/UniversitySelect'
@@ -125,6 +126,27 @@ function RideRequestCard({ request, currentUserId, onOffer, onCancel, cancelBusy
       </div>
     </article>
   )
+}
+
+const SHORT_DATE = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' })
+
+function buildEmptyTitle({ city, homeCity, university, date, areaInput, femaleOnly, direction }) {
+  const parts = [`No ${femaleOnly ? 'female-only ' : ''}rides found`]
+  if (university) {
+    parts.push(`for ${university}`)
+  } else if (city !== homeCity) {
+    parts.push(`in ${city}`)
+  }
+  const area = areaInput.trim()
+  if (area) parts.push(`near "${area}"`)
+  if (date) {
+    const parsed = dayRange(date).start
+    if (!Number.isNaN(parsed.getTime())) {
+      parts.push(`on ${SHORT_DATE.format(parsed)}`)
+    }
+  }
+  if (direction === 'from_uni') parts.push('(From University)')
+  return parts.join(' ')
 }
 
 export default function RideFeedPage() {
@@ -282,6 +304,9 @@ export default function RideFeedPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[96rem] flex-col px-4 py-4 sm:px-6 lg:h-[calc(100vh-4rem)] lg:overflow-hidden lg:px-8 lg:py-5">
+      {/* Soonest upcoming ride (driver or accepted passenger); renders nothing if none */}
+      <NextUpBanner className="mb-3" />
+
       {/* Top tab switcher: Available Rides | Ride Requests */}
       <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-3">
         <SegmentedControl
@@ -311,13 +336,14 @@ export default function RideFeedPage() {
           <h1 className="shrink-0 text-lg font-extrabold tracking-tight text-ink sm:text-xl">
             {feedTab === 'rides' ? 'Ride Feed' : 'Ride Requests'}
           </h1>
-          <div className="w-full shrink-0 sm:w-auto sm:min-w-[19rem]">
+          <div className="w-full min-w-0 shrink-0 sm:w-auto">
             <SegmentedControl
               label="Direction"
               options={DIRECTION_OPTIONS}
               value={direction}
               onChange={setDirection}
               stretch
+              compact
             />
           </div>
           <div className="relative min-w-[12rem] flex-1">
@@ -537,24 +563,28 @@ export default function RideFeedPage() {
               <EmptyState
                 className="col-span-full"
                 icon={University}
-                title={filtersDirty ? 'No rides match these filters' : `No rides in ${city} yet`}
+                title={
+                  filtersDirty
+                    ? buildEmptyTitle({ city, homeCity, university, date, areaInput, femaleOnly, direction })
+                    : `No rides in ${city} yet`
+                }
                 description={
                   filtersDirty
-                    ? 'Try another date, switch direction, or widen the university filter — or post the ride yourself and fill your empty seats.'
+                    ? 'Try clearing your filters, picking another date, or post the ride yourself to fill your empty seats.'
                     : 'Be the first: post a ride and other students heading your way will find it here.'
                 }
                 action={
                   <div className="flex flex-wrap items-center justify-center gap-3">
-                    {filtersDirty && (
-                      <button type="button" className="btn btn-outline" onClick={resetFilters}>
-                        <RotateCcw size={16} aria-hidden="true" />
-                        Reset filters
-                      </button>
-                    )}
                     <Link to="/post-ride" className="btn btn-primary">
                       <Plus size={16} aria-hidden="true" />
                       Post a Ride
                     </Link>
+                    {filtersDirty && (
+                      <button type="button" className="btn btn-outline" onClick={resetFilters}>
+                        <RotateCcw size={16} aria-hidden="true" />
+                        Clear filters
+                      </button>
+                    )}
                   </div>
                 }
               />

@@ -169,7 +169,7 @@ export default function RegisterPage() {
             label="Full name"
             required
             autoComplete="name"
-            placeholder="e.g. Ayesha Khan"
+            placeholder="e.g. Muhammad Ahmed"
             value={values.full_name}
             onChange={(event) => update({ full_name: event.target.value })}
             error={errors.full_name}

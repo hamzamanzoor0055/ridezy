@@ -2,6 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
 import { FullScreenLoader } from '@/components/ui/States'
 import Navbar from '@/components/layout/Navbar'
+import MobileBottomNav from '@/components/layout/MobileBottomNav'
 import OnboardingModal from '@/components/auth/OnboardingModal'
 
 /**
@@ -22,9 +23,10 @@ export default function AppLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <main className="flex flex-1 flex-col">
+      <main className="flex flex-1 flex-col pb-20 md:pb-0">
         <Outlet />
       </main>
+      <MobileBottomNav />
       {/* Blocking one-step profile completion for Google sign-ins. */}
       <OnboardingModal />
     </div>

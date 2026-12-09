@@ -557,15 +557,15 @@ function PastRidesSection({ title = 'Past / Closed Rides', count, unratedCount =
 
 function StatCard({ icon: Icon, label, value, sub, accentClass }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4 shadow-card dark:border-white/[0.08] dark:bg-[#121215]">
-      <div className="flex items-center gap-3">
-        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${accentClass}`}>
-          <Icon size={18} aria-hidden="true" />
+    <div className="rounded-2xl border border-line bg-surface p-3 shadow-card sm:p-4 dark:border-white/[0.08] dark:bg-[#121215]">
+      <div className="flex items-center gap-2.5 sm:gap-3">
+        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl sm:h-10 sm:w-10 ${accentClass}`}>
+          <Icon size={17} aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="text-xs font-semibold text-ink-faint">{label}</p>
-          <p className="mt-0.5 truncate text-xl font-extrabold tracking-tight text-ink tabular-nums">{value}</p>
-          {sub && <p className="truncate text-[11px] text-ink-soft">{sub}</p>}
+          <p className="text-[11px] font-semibold text-ink-faint sm:text-xs">{label}</p>
+          <p className="mt-0.5 truncate text-lg font-extrabold tracking-tight text-ink tabular-nums sm:text-xl">{value}</p>
+          {sub && <p className="hidden truncate text-[11px] text-ink-soft sm:block">{sub}</p>}
         </div>
       </div>
     </div>
@@ -790,7 +790,7 @@ export default function MyRidesPage() {
       <p className="mt-1 text-sm text-ink-soft">Your seat requests and the rides you've published.</p>
 
       {/* Commuter Stats Dashboard (moves to Profile in Phase 4) */}
-      <section aria-label="Commuter stats" className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <section aria-label="Commuter stats" className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
           icon={CircleCheck}
           label="Rides Completed"

@@ -222,6 +222,7 @@ export default function PostRidePage() {
               value={values.direction}
               onChange={(direction) => update({ direction })}
               stretch
+              compact
             />
           </div>
           <div className="mt-5 border-t border-line pt-5">

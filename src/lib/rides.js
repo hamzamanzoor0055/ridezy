@@ -191,6 +191,56 @@ export async function fetchMyPostedRides(userId) {
 // Posting and managing rides
 // ---------------------------------------------------------------------------
 
+/** Ride statuses that count as "active" for a driver or an accepted passenger. */
+const ACTIVE_RIDE_STATUSES = ['open', 'full', 'in_progress']
+/** Open / full rides are expired by the hourly job 2h after departure (see expire_stale_rides). */
+const STALE_AFTER_MS = 2 * 60 * 60 * 1000
+
+/** Active ride that has not ended: in progress, or open / full and not yet 2h past departure. */
+function isUpcomingActive(ride, now = Date.now()) {
+  if (!ride || !ACTIVE_RIDE_STATUSES.includes(ride.status)) return false
+  if (ride.status === 'in_progress') return true
+  return new Date(ride.departure_time).getTime() >= now - STALE_AFTER_MS
+}
+
+/**
+ * The signed-in user's single most relevant upcoming ride: either a ride they
+ * posted or one they hold an accepted booking on. A trip already in progress
+ * wins; otherwise the soonest departure. Returns { nextUp: { ride, role } | null, error }.
+ */
+export async function fetchNextUpRide(userId) {
+  if (!userId) return { nextUp: null, error: null }
+
+  const [posted, booked] = await Promise.all([
+    supabase
+      .from('rides')
+      .select('*')
+      .eq('driver_id', userId)
+      .in('status', ACTIVE_RIDE_STATUSES),
+    supabase
+      .from('bookings')
+      .select('id, ride:rides(*)')
+      .eq('passenger_id', userId)
+      .eq('status', 'accepted'),
+  ])
+  if (posted.error) return { nextUp: null, error: posted.error }
+  if (booked.error) return { nextUp: null, error: booked.error }
+
+  const now = Date.now()
+  const candidates = [
+    ...(posted.data ?? []).map((ride) => ({ ride, role: 'driver' })),
+    ...(booked.data ?? []).map((booking) => ({ ride: booking.ride, role: 'passenger' })),
+  ].filter((entry) => isUpcomingActive(entry.ride, now))
+
+  candidates.sort((a, b) => {
+    const live = (entry) => (entry.ride.status === 'in_progress' ? 0 : 1)
+    if (live(a) !== live(b)) return live(a) - live(b)
+    return new Date(a.ride.departure_time) - new Date(b.ride.departure_time)
+  })
+
+  return { nextUp: candidates[0] ?? null, error: null }
+}
+
 export async function postRide(payload) {
   const { data, error } = await supabase.from('rides').insert(payload).select('id').single()
   return { id: data?.id ?? null, error }

@@ -45,6 +45,7 @@ export default function App() {
           <Route element={<AppLayout />}>
             <Route path="/rides" element={<RideFeedPage />} />
             <Route path="/rides/:id" element={<RideDetailsPage />} />
+            <Route path="/post" element={<PostRidePage />} />
             <Route path="/post-ride" element={<PostRidePage />} />
             <Route path="/my-rides" element={<MyRidesPage />} />
             <Route path="/profile" element={<ProfilePage />} />

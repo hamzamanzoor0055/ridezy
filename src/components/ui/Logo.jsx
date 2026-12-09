@@ -18,7 +18,7 @@ export default function Logo({ size = 'md', to = '/', onDark = false, className 
     <Link
       to={to}
       aria-label="Ridezy — home"
-      className={cx('group inline-flex shrink-0 items-center gap-2.5 rounded-xl', className)}
+      className={cx('group inline-flex shrink-0 items-center gap-2.5 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent', className)}
     >
       <span
         className={cx(
