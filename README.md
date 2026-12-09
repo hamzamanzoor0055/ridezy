@@ -67,3 +67,9 @@ Never commit the real `.env` file. It is listed in `.gitignore`.
 5. Copy the Project URL and anon key from **Project Settings -> API** into `.env`.
 
 Full details: [supabase/README.md](supabase/README.md).
+
+
+
+## Running Tests
+Unit tests use **Vitest** and cover formatting, WhatsApp link/message builders, and commuter CO₂/earnings calculations.
+Run `npm test` in the project root to execute the test suite in `tests/` (`format.test.js`, `whatsapp.test.js`, `stats.test.js`).
