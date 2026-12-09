@@ -1,0 +1,386 @@
+@import "tailwindcss";
+
+/*
+ * Dark mode is class-based: ThemeProvider toggles `.dark` on <html> and
+ * persists the choice in localStorage (key: "ridezy-theme").
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme static {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  /* Fixed brand colours — identical in both themes. */
+  --color-navy: #101827;
+  --color-teal: #29c7b5;
+
+  /*
+   * Semantic tokens. These are the light-mode values; `.dark` below swaps
+   * them, so components never need a `dark:` twin for colour.
+   */
+  --color-page: #f8fafc; /* page background */
+  --color-surface: #ffffff; /* cards */
+  --color-elevated: #f1f5f9; /* inner panels, hover rows, popovers */
+  --color-field: #ffffff; /* inputs */
+  --color-ink: #101827; /* primary text */
+  --color-ink-soft: #4b5563; /* secondary text */
+  --color-ink-faint: #64748b; /* hints, placeholders */
+  --color-line: #e2e8f0; /* borders */
+  --color-accent: #29c7b5;
+  --color-accent-hover: #1fa899;
+  --color-accent-tint: #e6f9f7;
+  --color-on-accent: #101827; /* text on a teal button */
+  --color-alt: #101827; /* secondary button */
+  --color-on-alt: #ffffff;
+  --color-focus: #29c7b5;
+  /* Vibrant teal is too light to read as small text on white, so links and
+     labels use this darker shade of the same hue. */
+  --color-teal-text: #0e7c71;
+
+  --shadow-card: 0 1px 2px rgba(16, 24, 39, 0.04), 0 8px 24px -16px rgba(16, 24, 39, 0.18);
+  --shadow-pop: 0 24px 60px -24px rgba(16, 24, 39, 0.35);
+
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-pop-in: pop-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-route: route-dash 1.2s linear infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes route-dash {
+    to {
+      stroke-dashoffset: -28;
+    }
+  }
+}
+
+.dark {
+  --color-page: #09090b;
+  --color-surface: #121215;
+  --color-elevated: #18181b;
+  --color-field: #18181b;
+  --color-ink: #fafafa;
+  --color-ink-soft: #a1a1aa;
+  --color-ink-faint: #71717a;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-teal: #10b981;
+  --color-accent: #10b981;
+  --color-accent-hover: #34d399;
+  --color-accent-tint: rgba(16, 185, 129, 0.14);
+  --color-on-accent: #09090b;
+  --color-alt: #27272a;
+  --color-on-alt: #fafafa;
+  --color-focus: #10b981;
+  --color-teal-text: #34d399;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-pop: 0 24px 60px -24px rgba(0, 0, 0, 0.8);
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+    min-height: 100vh;
+  }
+
+  /* Tailwind v4 resets buttons to the OS default cursor. */
+  button:not(:disabled),
+  summary:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-accent) 35%, transparent);
+  }
+
+  input[type="date"],
+  input[type="datetime-local"] {
+    min-width: 0;
+  }
+
+  /* Hide the spinner on numeric inputs; the UI provides its own steppers. */
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-sm {
+    @apply rounded-lg px-3 py-1.5 text-xs;
+  }
+  .btn-lg {
+    @apply rounded-2xl px-6 py-3.5 text-base;
+  }
+  .btn-primary {
+    @apply bg-accent text-on-accent shadow-[0_8px_20px_-10px_color-mix(in_oklab,var(--color-accent)_85%,transparent)] hover:bg-accent-hover active:scale-[0.98];
+  }
+  .btn-secondary {
+    @apply bg-alt text-on-alt hover:opacity-90 active:scale-[0.98];
+  }
+  .btn-outline {
+    @apply border border-line bg-surface text-ink hover:border-accent hover:text-teal-text active:scale-[0.98];
+  }
+  .btn-ghost {
+    @apply text-ink-soft hover:bg-elevated hover:text-ink;
+  }
+  .btn-danger {
+    @apply border border-rose-500/35 bg-rose-500/10 text-rose-700 hover:bg-rose-500/15 dark:text-rose-400;
+  }
+
+  .card {
+    @apply rounded-2xl border border-line bg-surface shadow-card;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-semibold text-ink;
+  }
+  .hint {
+    @apply mt-1.5 text-xs text-ink-faint;
+  }
+  .input {
+    @apply w-full rounded-xl border border-line bg-field px-3.5 py-2.5 text-sm text-ink transition-colors placeholder:text-ink-faint focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none;
+  }
+  .input:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+  select.input {
+    @apply appearance-none bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+  }
+  .input-error {
+    @apply border-rose-500 focus:border-rose-500 focus:ring-rose-500/15;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-lg bg-elevated px-2.5 py-1.5 text-xs font-semibold text-ink-soft;
+  }
+
+  .skeleton {
+    @apply animate-pulse bg-elevated;
+  }
+}
+
+/* Native option lists ignore the page colours on Windows; spell them out. */
+.dark select option {
+  background-color: var(--color-field);
+  color: var(--color-ink);
+}
+
+/*
+ * ---- Leaflet ----
+ * Leaflet's stylesheet is unlayered, so anything that must beat it also has
+ * to live outside a layer, after it in source order.
+ */
+.leaflet-container {
+  background: var(--color-elevated);
+  font-family: inherit;
+  outline: none;
+}
+
+/* Tailwind's preflight caps image size, which breaks Leaflet's tiles. */
+.leaflet-container .leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+}
+.leaflet-container .leaflet-control-container svg,
+.leaflet-container .leaflet-marker-icon svg {
+  display: inline-block;
+}
+
+.leaflet-container .leaflet-bar {
+  overflow: hidden;
+  border: 1px solid var(--color-line) !important;
+  border-radius: 0.75rem !important;
+  box-shadow: 0 8px 20px -10px rgba(16, 24, 39, 0.35) !important;
+}
+.leaflet-container .leaflet-bar a {
+  width: 34px;
+  height: 34px;
+  line-height: 34px;
+  color: var(--color-ink) !important;
+  background-color: var(--color-surface) !important;
+  border-bottom-color: var(--color-line) !important;
+}
+.leaflet-container .leaflet-bar a:hover {
+  background-color: var(--color-elevated) !important;
+}
+
+.leaflet-container .leaflet-control-attribution {
+  background: color-mix(in oklab, var(--color-surface) 88%, transparent) !important;
+  color: var(--color-ink-faint) !important;
+  font-size: 10px;
+}
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--color-teal-text) !important;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--color-surface) !important;
+  color: var(--color-ink) !important;
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-pop) !important;
+  border-radius: 0.875rem !important;
+}
+.leaflet-popup-content-wrapper {
+  padding: 0;
+}
+.leaflet-popup-content {
+  margin: 14px 16px;
+  line-height: 1.45;
+  font-family: inherit;
+}
+.leaflet-container a.leaflet-popup-close-button {
+  top: 8px;
+  right: 10px;
+  color: var(--color-ink-faint) !important;
+  font-size: 18px;
+  width: 22px;
+  height: 22px;
+  line-height: 22px;
+}
+
+/* The same OSM tiles, dimmed for dark mode so the map sits with the page. */
+.dark .leaflet-tile-pane {
+  filter: brightness(0.9) invert(1) hue-rotate(180deg) saturate(0.5) contrast(0.86);
+}
+
+/* Custom map markers. */
+.ridezy-marker {
+  background: transparent;
+  border: none;
+}
+.ridezy-marker .map-pin {
+  transform-origin: 50% 100%;
+  animation: pin-drop 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  filter: drop-shadow(0 6px 6px rgba(16, 24, 39, 0.3));
+}
+.ridezy-marker:hover .map-pin {
+  transform: scale(1.12);
+}
+.ridezy-marker .map-pin {
+  transition: transform 0.2s ease;
+}
+@keyframes pin-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.user-location-dot {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #101827;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(16, 24, 39, 0.45);
+}
+.dark .user-location-dot {
+  background: #f8fafc;
+  border-color: #101827;
+}
+.user-location-ring {
+  position: absolute;
+  inset: -14px;
+  border-radius: 9999px;
+  border: 2px solid #101827;
+  opacity: 0.35;
+  animation: user-pulse 2.4s ease-out infinite;
+}
+.dark .user-location-ring {
+  border-color: #f8fafc;
+}
+@keyframes user-pulse {
+  from {
+    transform: scale(0.5);
+    opacity: 0.45;
+  }
+  to {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+.map-canvas.leaflet-container {
+  cursor: crosshair;
+}
+.map-canvas.leaflet-container .leaflet-interactive {
+  cursor: grab;
+}
+.leaflet-container img {
+  max-width: none !important;
+  max-height: none !important;
+}
