@@ -5,9 +5,7 @@ import {
   Bell,
   Calendar,
   Check,
-  CircleCheck,
   GraduationCap,
-  Leaf,
   MapPin,
   MessageCircle,
   Navigation,
@@ -16,7 +14,6 @@ import {
   Sparkles,
   Star,
   Users,
-  Wallet,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { usePageTitle } from '@/hooks'
@@ -119,29 +116,13 @@ function FeatureCard({ icon: Icon, title, text }) {
   )
 }
 
-/** Presentational hero preview mirroring the real app's Next Up strip, Ride Card, map route, and stats. */
+/** Presentational hero preview mirroring a single authentic Ridezy ride card. */
 function HeroPreview() {
   return (
-    <div className="space-y-3">
-      {/* Compact Next Up preview strip */}
-      <div className="card flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 sm:px-4">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent-tint px-2.5 py-0.5 text-[11px] font-bold text-teal-text ring-1 ring-inset ring-accent/25">
-            <Calendar size={11} strokeWidth={2.5} aria-hidden="true" />
-            Next Up
-          </span>
-          <span className="truncate text-xs font-semibold text-ink">
-            Bahria Town → Bahria E-8
-          </span>
-        </div>
-        <span className="shrink-0 text-[11px] font-semibold text-ink-soft tabular-nums">
-          Today · 8:30 AM
-        </span>
-      </div>
-
-      {/* Main Ride Card preview */}
-      <div className="card relative p-5 sm:p-6">
-        <div className="flex items-center gap-3">
+    <article className="card p-5 shadow-pop sm:p-6">
+      {/* Top row: driver identity + fare pill */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           <Avatar name="Muhammad Ahmed" size={44} className="ring-line" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -149,73 +130,48 @@ function HeroPreview() {
               <VerifiedStudentBadge verified size={15} />
               <DriverRatingBadge rating={{ average: 4.9, count: 14 }} />
             </div>
-            <p className="truncate text-xs text-ink-faint">Bahria E-8 · Suzuki Cultus</p>
+            <p className="mt-0.5 truncate text-xs text-ink-faint">Bahria E-8 · Suzuki Cultus</p>
           </div>
         </div>
+        <span className="inline-flex shrink-0 items-center rounded-full bg-accent-tint px-3 py-1 text-xs font-extrabold whitespace-nowrap text-teal-text ring-1 ring-inset ring-accent/25 tabular-nums">
+          Rs. 150 / seat
+        </span>
+      </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="chip shrink-0">
-            <GraduationCap size={13} className="text-teal-text" aria-hidden="true" />
-            To University
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/12 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-500/30 dark:text-emerald-400">
-            <Check size={12} strokeWidth={2.6} aria-hidden="true" />
-            Open
-          </span>
-        </div>
+      {/* Middle: route + single metadata row */}
+      <RouteLine ride={DEMO_RIDE} className="mt-5" />
 
-        <RouteLine ride={DEMO_RIDE} className="mt-4" />
-
-        {/* Lightweight route-map strip preview */}
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-line bg-elevated/70 px-3.5 py-2.5">
-          <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-ink-soft">
-            <MapPin size={14} className="shrink-0 text-teal-text" aria-hidden="true" />
-            <span className="truncate">OpenStreetMap route · 1 pickup pin</span>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line pt-4">
+        {[
+          { icon: Calendar, label: 'Today · 8:30 AM' },
+          { icon: Users, label: '3 seats left' },
+          { icon: GraduationCap, label: 'To University' },
+        ].map(({ icon: Icon, label }) => (
+          <div key={label} className="flex items-center gap-1.5 text-xs font-semibold text-ink-soft">
+            <Icon size={14} className="shrink-0 text-teal-text" aria-hidden="true" />
+            <span className="whitespace-nowrap">{label}</span>
           </div>
-          <span className="shrink-0 text-xs font-bold text-teal-text tabular-nums">18.4 km</span>
-        </div>
+        ))}
+      </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-4">
-          {[
-            { icon: Calendar, label: 'Today · 8:30 AM' },
-            { icon: Users, label: '3 seats left' },
-            { icon: Wallet, label: 'Rs. 150 / seat' },
-          ].map(({ icon: Icon, label }) => (
-            <div key={label} className="flex items-center gap-1.5 text-xs font-semibold text-ink-soft">
-              <Icon size={14} className="shrink-0 text-teal-text" aria-hidden="true" />
-              <span className="whitespace-nowrap">{label}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* Coordination status pills */}
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+      {/* Bottom row: compact chat & WhatsApp badges + View Ride CTA */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+        <div className="flex flex-wrap items-center gap-1.5">
           <span className="inline-flex items-center gap-1.5 rounded-lg bg-elevated px-2.5 py-1 text-xs font-semibold text-ink-soft">
             <MessageCircle size={13} className="text-teal-text" aria-hidden="true" />
             In-App Chat
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/12 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
             <WhatsAppIcon size={13} />
-            WhatsApp Unlocked
+            WhatsApp
           </span>
         </div>
+        <Link to="/rides" className="btn btn-primary btn-sm ml-auto shrink-0">
+          View Ride
+          <ArrowRight size={14} aria-hidden="true" />
+        </Link>
       </div>
-
-      {/* Compact commuter stats strip preview */}
-      <div className="card flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 sm:px-4">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-text tabular-nums">
-          <CircleCheck size={13} aria-hidden="true" />
-          18 completed trips
-        </span>
-        <div className="flex items-center gap-3 text-xs font-bold tabular-nums">
-          <span className="text-emerald-700 dark:text-emerald-400">Rs. 2,700 earned</span>
-          <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
-            <Leaf size={13} aria-hidden="true" />
-            42.5 kg CO₂
-          </span>
-        </div>
-      </div>
-    </div>
+    </article>
   )
 }
 
@@ -273,7 +229,7 @@ export default function LandingPage() {
             </ul>
           </div>
 
-          <div className="mx-auto w-full max-w-md animate-fade-up lg:max-w-none" aria-hidden="true">
+          <div className="mx-auto w-full max-w-md animate-fade-up lg:max-w-none">
             <HeroPreview />
           </div>
         </div>
