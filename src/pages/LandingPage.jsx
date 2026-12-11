@@ -17,8 +17,6 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { usePageTitle } from '@/hooks'
-import { isNativeApp } from '@/lib/native'
-import { FullScreenLoader } from '@/components/ui/States'
 import Avatar from '@/components/ui/Avatar'
 import DriverRatingBadge from '@/components/ui/DriverRatingBadge'
 import VerifiedStudentBadge from '@/components/ui/VerifiedStudentBadge'
@@ -181,14 +179,7 @@ export default function LandingPage() {
   const { user, loading } = useAuth()
   usePageTitle()
 
-  // Native Android APK skips the marketing landing page entirely: go straight to
-  // /rides when signed in, or /login when signed out.
-  if (isNativeApp()) {
-    if (loading) return <FullScreenLoader />
-    return <Navigate to={user ? '/rides' : '/login'} replace />
-  }
-
-  // Signed-in web visitors belong in the app, not on the marketing page — and a
+  // Signed-in visitors belong in the app, not on the marketing page — and a
   // Google redirect may drop them here first (Supabase falls back to the Site
   // URL when a redirect_to is not allow-listed).
   if (!loading && user) return <Navigate to="/rides" replace />

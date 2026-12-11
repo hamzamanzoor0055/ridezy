@@ -1,5 +1,4 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { syncNativeStatusBar } from '@/lib/native'
 
 const STORAGE_KEY = 'ridezy-theme'
 
@@ -20,7 +19,6 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
-    syncNativeStatusBar(theme)
     try {
       window.localStorage.setItem(STORAGE_KEY, theme)
     } catch {

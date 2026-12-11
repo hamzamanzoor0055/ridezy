@@ -1,6 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
 import { isSupabaseConfigured } from '@/lib/supabase'
-import NativeBridge from '@/components/NativeBridge'
 import PublicLayout from '@/components/layout/PublicLayout'
 import AppLayout, { RequireAuth } from '@/components/layout/AppLayout'
 import LandingPage from '@/pages/LandingPage'
@@ -29,7 +28,6 @@ function ConfigNotice() {
 export default function App() {
   return (
     <>
-      <NativeBridge />
       <ConfigNotice />
       <Routes>
         {/* Public: landing, auth. The navbar switches with the session. */}
