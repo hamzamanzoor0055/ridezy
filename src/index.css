@@ -117,11 +117,30 @@
   html {
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
+    overscroll-behavior-y: none;
   }
 
   body {
     @apply bg-page font-sans text-ink antialiased;
     min-height: 100vh;
+    overscroll-behavior-y: none;
+  }
+
+  /* Native-feeling mobile interactions: prevent accidental selection on buttons/nav while keeping form inputs selectable. */
+  button,
+  [role="button"],
+  nav,
+  nav a {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  input,
+  textarea,
+  select {
+    -webkit-user-select: text;
+    user-select: text;
   }
 
   /* Tailwind v4 resets buttons to the OS default cursor. */
