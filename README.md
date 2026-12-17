@@ -1,6 +1,6 @@
 # Ridezy — University Carpooling & Ride-Sharing Platform
 
-**Course:** SEL-311 Software Construction (Fall 2026)  
+**Course:** Visual Programming (Fall 2026)  
 **Institution:** Bahria University, Islamabad Campus  
 
 ## Project Overview
