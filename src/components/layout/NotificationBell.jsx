@@ -97,7 +97,7 @@ export default function NotificationBell({ userId }) {
   }
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className="sm:relative">
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
@@ -118,7 +118,7 @@ export default function NotificationBell({ userId }) {
         <div
           role="menu"
           aria-label="Notifications"
-          className="card absolute right-0 z-50 mt-2 w-80 overflow-hidden shadow-pop animate-pop-in sm:w-96 dark:border-white/[0.08] dark:bg-[#121215]"
+          className="card absolute inset-x-3 top-full z-50 mt-2 w-auto max-h-[70vh] overflow-y-auto shadow-pop animate-pop-in sm:inset-x-auto sm:right-0 sm:w-96 sm:max-h-none sm:overflow-hidden dark:border-white/[0.08] dark:bg-[#121215]"
         >
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <h2 className="text-sm font-bold text-ink">Notifications</h2>
