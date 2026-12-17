@@ -47,10 +47,12 @@ export default function RequestRideModal({ open, userId, city, university, onClo
 
   const handleDirectionChange = (next) => {
     setDirection(next)
-    if (next === 'to_uni' && !destination.trim() && university) {
-      setDestination(university)
-    } else if (next === 'from_uni' && destination === university) {
-      setDestination('')
+    if (next === 'to_uni') {
+      if (pickupArea === university) setPickupArea('')
+      if (!destination.trim() && university) setDestination(university)
+    } else if (next === 'from_uni') {
+      if (!pickupArea.trim() && university) setPickupArea(university)
+      if (destination === university) setDestination('')
     }
   }
 
@@ -128,14 +130,14 @@ export default function RequestRideModal({ open, userId, city, university, onClo
           <TextField
             label="Pickup Area"
             required
-            placeholder={direction === 'from_uni' ? university || 'e.g. Bahria University' : 'e.g. H-13'}
+            placeholder={direction === 'from_uni' ? university || 'Your campus' : 'e.g. G-11 Markaz'}
             value={pickupArea}
             onChange={(e) => setPickupArea(e.target.value)}
           />
           <TextField
             label="Destination"
             required
-            placeholder={direction === 'to_uni' ? 'e.g. Bahria University' : 'e.g. G-11 Markaz'}
+            placeholder={direction === 'to_uni' ? university || 'Your campus' : 'e.g. G-11 Markaz'}
             value={destination}
             onChange={(e) => setDestination(e.target.value)}
           />

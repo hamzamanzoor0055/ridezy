@@ -149,6 +149,13 @@ function BookedCard({ booking, ratingScore, onCancel, onChat, onRate, busy }) {
         {booking.status === 'accepted' && ride && (
           <WhatsAppButton bookingId={booking.id} message={message} size="sm" />
         )}
+        {canShare && (
+          <GoogleMapsButton
+            ride={ride}
+            bookings={Number.isFinite(booking.pickup_lat) && Number.isFinite(booking.pickup_lng) ? [booking] : []}
+            size="sm"
+          />
+        )}
         {canShare && <ShareTripButton ride={ride} size="sm" />}
         {canRate &&
           (ratingScore ? (

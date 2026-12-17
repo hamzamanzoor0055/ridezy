@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown, CircleAlert, GraduationCap, Search, X } from 'lucide-react'
 import { cx } from '@/lib/format'
+import { getCampusEntry } from '@/data/locations'
 
 /** Normalise punctuation and hyphens so "bahria e8" matches "Bahria University — E-8 Campus". */
 function normalizeSearch(text) {
@@ -13,11 +14,13 @@ function normalizeSearch(text) {
 
 function matchesQuery(option, query) {
   if (!query) return true
-  const raw = option.toLowerCase()
+  const fullQuery = getCampusEntry(option)?.query
+  const searchable = fullQuery ? `${option} ${fullQuery}` : option
+  const raw = searchable.toLowerCase()
   const qRaw = query.toLowerCase().trim()
   if (raw.includes(qRaw)) return true
 
-  const normOption = normalizeSearch(option)
+  const normOption = normalizeSearch(searchable)
   const normCompact = normOption.replace(/\s+/g, '')
   const tokens = normalizeSearch(query).split(' ').filter(Boolean)
   return tokens.every((token) => normOption.includes(token) || normCompact.includes(token))

@@ -279,14 +279,17 @@ function RideRouteOverlay({ ride, fit = false, stops = [], showPoints = false })
         .map((stop) => ({ lat: stop.pickup_lat, lng: stop.pickup_lng })),
     [stops],
   )
-  const route = useDrivingRoute(
-    [ride.pickup_lat, ride.pickup_lng],
-    getUniversityCoords(ride.city, ride.university),
-    waypoints,
-  )
-  const destination = getUniversityCoords(ride.city, ride.university)
+  const campusPoint = getUniversityCoords(ride.city, ride.university)
+  const hasAreaPin = Number.isFinite(ride.pickup_lat) && Number.isFinite(ride.pickup_lng)
+  const areaPoint = hasAreaPin ? [ride.pickup_lat, ride.pickup_lng] : null
+  const isFromUni = ride.direction === 'from_uni'
+
+  const startPoint = isFromUni ? campusPoint : areaPoint
+  const endPoint = isFromUni ? areaPoint : campusPoint
+
+  const route = useDrivingRoute(startPoint, endPoint, waypoints)
   // Straight Start → pickups → Destination line, used until (or if) the road route is unavailable.
-  const straight = [[ride.pickup_lat, ride.pickup_lng], ...waypoints.map((w) => [w.lat, w.lng]), destination].filter(
+  const straight = [startPoint, ...waypoints.map((w) => [w.lat, w.lng]), endPoint].filter(
     (point) => Array.isArray(point) && Number.isFinite(point[0]) && Number.isFinite(point[1]),
   )
   if (!route && !showPoints) return null
@@ -294,29 +297,41 @@ function RideRouteOverlay({ ride, fit = false, stops = [], showPoints = false })
     <>
       {route ? (
         <Polyline positions={route.coordinates} pathOptions={ROUTE_PATH_OPTIONS} interactive={false} />
-      ) : (
+      ) : straight.length >= 2 ? (
         <Polyline
           positions={straight}
           pathOptions={{ ...ROUTE_PATH_OPTIONS, dashArray: '8 8', opacity: 0.7 }}
           interactive={false}
         />
-      )}
-      {showPoints && (
-        <Marker position={[ride.pickup_lat, ride.pickup_lng]} icon={driverStartIcon} zIndexOffset={700}>
+      ) : null}
+      {showPoints && areaPoint && (
+        <Marker
+          position={areaPoint}
+          icon={isFromUni ? destinationIcon : driverStartIcon}
+          zIndexOffset={700}
+        >
           <Popup>
             <div className="min-w-[160px]">
-              <p className="text-xs font-semibold text-ink-faint">Driver start</p>
+              <p className="text-xs font-semibold text-ink-faint">
+                {isFromUni ? 'Drop-off area' : 'Driver start'}
+              </p>
               <p className="mt-0.5 text-sm font-bold text-ink">{ride.driver?.full_name || 'Driver'}</p>
               <p className="mt-1 text-xs text-ink-soft">{ride.pickup_area}</p>
             </div>
           </Popup>
         </Marker>
       )}
-      {showPoints && Array.isArray(destination) && (
-        <Marker position={destination} icon={destinationIcon} zIndexOffset={650}>
+      {showPoints && Array.isArray(campusPoint) && (
+        <Marker
+          position={campusPoint}
+          icon={isFromUni ? driverStartIcon : destinationIcon}
+          zIndexOffset={650}
+        >
           <Popup>
             <div className="min-w-[160px]">
-              <p className="text-xs font-semibold text-ink-faint">Destination</p>
+              <p className="text-xs font-semibold text-ink-faint">
+                {isFromUni ? 'Campus origin' : 'Destination'}
+              </p>
               <p className="mt-0.5 text-sm font-bold text-ink">{ride.university}</p>
             </div>
           </Popup>
@@ -436,7 +451,9 @@ export default function RideMap({ rides, city, focus, hoveredId = null, onSelect
           <Marker position={previewDest} icon={destinationIcon} zIndexOffset={900}>
             <Popup>
               <div className="min-w-[160px]">
-                <p className="text-xs font-semibold text-ink-faint">Destination</p>
+                <p className="text-xs font-semibold text-ink-faint">
+                  {previewRide.direction === 'from_uni' ? 'Campus origin' : 'Destination'}
+                </p>
                 <p className="mt-0.5 text-sm font-bold text-ink">{previewRide.university}</p>
               </div>
             </Popup>

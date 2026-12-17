@@ -224,6 +224,11 @@ function BookingPanel({ ride, booking, onAction, onOpenChat, busy, error }) {
             Chat
           </button>
           <WhatsAppButton bookingId={booking.id} message={whatsappMessage} className="w-full" />
+          <GoogleMapsButton
+            ride={ride}
+            bookings={Number.isFinite(booking.pickup_lat) && Number.isFinite(booking.pickup_lng) ? [booking] : []}
+            className="w-full"
+          />
           <ShareTripButton ride={ride} className="w-full" />
           {!['in_progress', 'completed', 'cancelled', 'expired'].includes(ride.status) && (
             <button

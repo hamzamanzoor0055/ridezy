@@ -122,10 +122,13 @@ export default function PostRidePage() {
   const [formError, setFormError] = useState(null)
   const [posting, setPosting] = useState(false)
 
-  // Road route from the dropped pin to the selected university powers the
-  // suggested fare below. Nothing is fetched until both pieces exist.
-  const destination = values.university ? getUniversityCoords(values.city, values.university) : null
-  const route = useDrivingRoute(pin ? [pin.lat, pin.lng] : null, destination)
+  // Road route between the dropped pin and the selected university powers the
+  // suggested fare below (respecting to_uni vs from_uni).
+  const campusCoords = values.university ? getUniversityCoords(values.city, values.university) : null
+  const pinCoords = pin ? [pin.lat, pin.lng] : null
+  const routeStart = values.direction === 'from_uni' ? campusCoords : pinCoords
+  const routeEnd = values.direction === 'from_uni' ? pinCoords : campusCoords
+  const route = useDrivingRoute(routeStart, routeEnd)
   const suggestion = useMemo(() => {
     if (!route) return null
     const fare = estimateFarePerSeat(route.distanceKm, values.seats)
@@ -237,13 +240,17 @@ export default function PostRidePage() {
 
         <Card
           icon={MapPin}
-          title="Starting Point"
-          description="Drop the pin where you are leaving from."
+          title={values.direction === 'from_uni' ? 'Drop-off Point' : 'Starting Point'}
+          description={
+            values.direction === 'from_uni'
+              ? 'Drop the pin where you are heading after leaving campus.'
+              : 'Drop the pin where you are leaving from.'
+          }
         >
           <PickupPicker
-            label="Starting area / landmark"
+            label={values.direction === 'from_uni' ? 'Drop-off area / landmark' : 'Starting area / landmark'}
             required
-            placeholder="e.g. Bahria Town Phase 7, main gate"
+            placeholder="e.g. G-11 Markaz or Sector F-10"
             hint="Search for a place, or use My Location."
             error={errors.pickup_area}
             text={values.pickup_area}
@@ -251,7 +258,7 @@ export default function PostRidePage() {
             pin={pin}
             onPinChange={handlePin}
             center={cityCenter}
-            pinLabel="Your starting point"
+            pinLabel={values.direction === 'from_uni' ? 'Your drop-off point' : 'Your starting point'}
             mapClassName="h-[320px] sm:h-[400px]"
             mapHint="Search, tap My Location, or click the map to drop the pin, then drag it to fine-tune."
           />
