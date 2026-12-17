@@ -73,3 +73,7 @@ Full details: [supabase/README.md](supabase/README.md).
 ## Running Tests
 Unit tests use **Vitest** and cover formatting, WhatsApp link/message builders, and commuter CO₂/earnings calculations.
 Run `npm test` in the project root to execute the test suite in `tests/` (`format.test.js`, `whatsapp.test.js`, `stats.test.js`).
+
+## Demo Video
+
+https://github.com/user-attachments/assets/f819bec0-8215-43fc-ac34-bc33d358038a
